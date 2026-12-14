@@ -1,0 +1,10 @@
+{
+  "org": "Example Co",
+  "team": "IT",
+  "estate": "two offices, HQ (London) and BR1 (Leeds), each behind one FortiGate; Ubiquiti Wi-Fi; Macs managed in Jamf; Google Workspace for identity; a handful of SaaS apps",
+  "sites": ["HQ", "BR1"],
+  "outOfScope": [
+    "Production cloud accounts, which the platform team owns",
+    "Customer-facing applications, which the product security team covers"
+  ]
+}

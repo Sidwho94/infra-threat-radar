@@ -1,0 +1,36 @@
+{
+  "groups": [
+    {
+      "name": "Network edge",
+      "area": "edge",
+      "items": [
+        {"vendor": "Fortinet", "name": "HQ-FW-1", "notes": "FortiGate 100F, HA primary.", "deployments": [{"site": "HQ", "version": "7.4.4"}]},
+        {"vendor": "Fortinet", "name": "BR1-FW-1", "notes": "FortiGate 60F.", "deployments": [{"site": "BR1", "version": ""}]}
+      ]
+    },
+    {
+      "name": "Wi-Fi & switching",
+      "area": "lan",
+      "items": [
+        {"vendor": "Ubiquiti", "name": "UniFi access points", "notes": "", "deployments": [{"site": "HQ", "version": "6.6.77"}, {"site": "BR1", "version": "6.6.55"}]}
+      ]
+    },
+    {
+      "name": "Endpoint",
+      "area": "endpoint",
+      "items": [
+        {"vendor": "Jamf", "name": "Jamf Pro", "notes": "Cloud-hosted.", "deployments": [{"site": "Cloud", "version": "SaaS"}]},
+        {"vendor": "Google", "name": "Chrome", "notes": "Managed with Chrome Enterprise.", "deployments": [{"site": "Endpoints", "version": ""}]}
+      ]
+    },
+    {
+      "name": "Identity & SaaS",
+      "area": "identity",
+      "items": [
+        {"vendor": "Google", "name": "Workspace", "notes": "Primary identity provider.", "deployments": [{"site": "Cloud", "version": "SaaS"}]},
+        {"vendor": "Atlassian", "name": "Jira and Confluence Cloud", "notes": "", "deployments": [{"site": "Cloud", "version": "SaaS"}]},
+        {"vendor": "Slack", "name": "Slack", "notes": "", "deployments": [{"site": "Cloud", "version": "SaaS"}]}
+      ]
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "db": {
+    "rules": [
+      {"collection": "items", "read": "view", "write": "admin"},
+      {"collection": "vendors", "read": "view", "write": "admin"},
+      {"collection": "meta", "read": "view", "write": "admin"},
+      {"collection": "resolutions", "read": "view", "write": "interact"},
+      {"collection": "log", "read": "view", "write": "interact"}
+    ]
+  },
+  "user": {"scopes": ["profile"]},
+  "sample": {},
+  "mcp": {"servers": [{"server": "Claude Code Remote", "tools": ["fire_trigger"]}]}
+}

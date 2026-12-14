@@ -1,0 +1,14 @@
+# Your real settings and data never go in git
+*.local.json
+config.json
+inventory.json
+vendors.json
+state.json
+!examples/*.json
+exports/
+*.export.json
+prompts/*.local.md
+.env
+.env.*
+.DS_Store
+node_modules/

@@ -1,0 +1,7 @@
+{
+  "fortinet": {"name": "Fortinet cloud", "url": "https://status.forticloud.com/", "source": "official", "status": "unchecked", "note": ""},
+  "ubiquiti": {"name": "UniFi cloud", "url": "https://status.ui.com/", "source": "official", "status": "unchecked", "note": ""},
+  "google-workspace": {"name": "Google Workspace", "url": "https://www.google.com/appsstatus/dashboard/", "source": "official", "status": "unchecked", "note": ""},
+  "atlassian": {"name": "Atlassian", "url": "https://status.atlassian.com/", "source": "official", "status": "unchecked", "note": ""},
+  "slack": {"name": "Slack", "url": "https://slack-status.com/", "source": "official", "status": "unchecked", "note": ""}
+}
