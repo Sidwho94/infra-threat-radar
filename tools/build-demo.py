@@ -21,5 +21,5 @@ rep("const c = window.claude;", "const c = window.DEMO_CLAUDE || window.claude;"
 rep("<title>Infra Threat Radar</title>", "<title>Infra Threat Radar · Demo</title>") if "<title>Infra Threat Radar</title>" in s else None
 meta = '<meta name="claude:search" content="Demo of an infrastructure security radar for a fictional company. A radar scope and lists show security advisories, breaches and vendor status matched against an IT inventory of firewalls, Wi-Fi, endpoint agents and SaaS apps, each with a verdict such as Affects us or Check now. All data is fictional and changes stay in the browser.">'
 rep("<title>Infra Threat Radar · Demo</title>", "<title>Infra Threat Radar · Demo</title>\n" + meta)
-s = s.replace('document.title = "Infra Threat Radar" + (owner ? " · " + owner : "");', 'document.title = "Infra Threat Radar · Demo" + (owner ? " · " + owner : "");')
+rep('document.title = "Infra Threat Radar" + (owner ? " · " + owner : "");', 'document.title = "Infra Threat Radar · Demo" + (owner ? " · " + owner : "");')
 with open(out, "w", encoding="utf-8", newline="\n") as f: f.write(s)

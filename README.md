@@ -1,6 +1,6 @@
 # Infra Threat Radar
 
-A one-page security radar for an IT infrastructure team. It shows security advisories, CISA KEV entries, breaches and vendor outages, each matched against **your own inventory** of firewalls, switches, Wi-Fi, endpoint agents and SaaS apps. Every item gets a verdict: **Affects us**, **Check**, **Watch** or **Clear**. Items you act on can be marked resolved, with a ticket key and a note.
+A one-page security radar for an IT infrastructure team. It shows security advisories, CISA KEV entries, breaches and vendor outages, each matched against **your own inventory** of firewalls, switches, Wi-Fi, endpoint agents and SaaS apps. Every item gets a verdict: **Affects us** (`affected`), **Check now** (`check`), **Watching** (`watch`) or **No match** (`clear`). Items you act on can be marked resolved, with a ticket key and a note.
 
 The page runs as a [claude.ai](https://claude.ai) artifact. Claude scheduled tasks do the research and write the results into the artifact's built-in database, and the page reads them.
 

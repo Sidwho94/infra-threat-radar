@@ -18,7 +18,7 @@ Everything lives in the artifact's database. The page subscribes to these docs a
 
 - `area` is one of `edge`, `lan`, `endpoint`, `identity` or `cloud`.
 - A blank `version` makes matching advisories come out as **Check** instead of a firm verdict.
-- The page also keeps summary fields `sites` and `version` on each item.
+- The page also keeps summary fields `sites` and `version` on each item, and an `updated` ISO timestamp on the `meta/stack` document.
 
 ## `meta/state` (sweep bookkeeping)
 

@@ -194,18 +194,37 @@ function seed(){
 
 /* ---------- Store ---------- */
 let data;
-function load(){ try { const s = localStorage.getItem(KEY); if (s) return JSON.parse(s); } catch(e){} return seed(); }
+const isPlain = v => !!v && typeof v === "object" && !Array.isArray(v);
+function load(){
+  try {
+    const s = localStorage.getItem(KEY);
+    if (s){
+      const p = JSON.parse(s);
+      if (isPlain(p) && isPlain(p.items) && isPlain(p.resolutions) && isPlain(p.vendors) && isPlain(p.log) && isPlain(p.meta) && isPlain(p.meta.stack) && isPlain(p.meta.state) && isPlain(p.meta.news)) return p;
+    }
+  } catch(e){}
+  return seed();
+}
 function persist(){ try { localStorage.setItem(KEY, JSON.stringify(data)); } catch(e){} }
 data = load();
 const clone = v => v === undefined ? undefined : JSON.parse(JSON.stringify(v));
 const subs = new Set();
-function notify(){ persist(); subs.forEach(fn => { try { fn(); } catch(e){ console.error(e); } }); }
+const colPart = k => { const i = k.indexOf("/"); return i < 0 ? k : k.slice(0, i); };
+function matchesKey(subKey, changedKey){
+  if (!changedKey || subKey === changedKey) return true;
+  return subKey === colPart(changedKey) || changedKey === colPart(subKey);
+}
+function notify(keys){
+  persist();
+  const list = Array.isArray(keys) ? keys : (keys ? [keys] : null);
+  subs.forEach(s => { if (!list || list.some(k => matchesKey(s.key, k))){ try { s.run(); } catch(e){ console.error(e); } } });
+}
 const split = p => { const i = p.indexOf("/"); return [p.slice(0, i), p.slice(i + 1)]; };
 const colOf = c => (data[c] = data[c] || {});
 const docSnap = (id, v) => ({id, exists: v !== undefined, data: () => clone(v)});
 function applyUpdate(cur, upd){
   const out = Object.assign({}, cur || {});
-  for (const k of Object.keys(upd)){ const v = upd[k]; if (v && typeof v === "object" && v.__delete__ === true) delete out[k]; else out[k] = clone(v); }
+  for (const k of Object.keys(upd)){ if (k === "__proto__" || k === "constructor" || k === "prototype") continue; const v = upd[k]; if (v && typeof v === "object" && v.__delete__ === true) delete out[k]; else out[k] = clone(v); }
   return out;
 }
 const tick = fn => setTimeout(fn, 0);
@@ -214,10 +233,10 @@ function docRef(path){
   return {
     id,
     get: async () => docSnap(id, colOf(c)[id]),
-    set: async (v) => { colOf(c)[id] = clone(v); tick(notify); },
-    update: async (v) => { if (colOf(c)[id] === undefined){ const e = new Error("not found"); e.code = "not_found"; throw e; } colOf(c)[id] = applyUpdate(colOf(c)[id], v); tick(notify); },
-    delete: async () => { delete colOf(c)[id]; tick(notify); },
-    onSnapshot: (fn) => { const run = () => fn(docSnap(id, colOf(c)[id])); subs.add(run); tick(run); return () => subs.delete(run); }
+    set: async (v) => { colOf(c)[id] = clone(v); tick(() => notify(path)); },
+    update: async (v) => { if (colOf(c)[id] === undefined){ const e = new Error("not found"); e.code = "not_found"; throw e; } colOf(c)[id] = applyUpdate(colOf(c)[id], v); tick(() => notify(path)); },
+    delete: async () => { delete colOf(c)[id]; tick(() => notify(path)); },
+    onSnapshot: (fn) => { const sub = {key: path, run: () => fn(docSnap(id, colOf(c)[id]))}; subs.add(sub); tick(sub.run); return () => subs.delete(sub); }
   };
 }
 function query(c, order, lim){
@@ -226,14 +245,19 @@ function query(c, order, lim){
     orderBy: (f, dir) => query(c, {f, desc: dir === "desc"}, lim),
     limit: (n) => query(c, order, n),
     where: () => q,
-    add: async (v) => { const id = "d-" + Date.now() + "-" + Math.random().toString(36).slice(2, 7); colOf(c)[id] = clone(v); tick(notify); return docRef(c + "/" + id); },
+    add: async (v) => { const id = "d-" + Date.now() + "-" + Math.random().toString(36).slice(2, 7); colOf(c)[id] = clone(v); tick(() => notify(c + "/" + id)); return docRef(c + "/" + id); },
     get: async () => snapOf(),
-    onSnapshot: (fn) => { const run = () => fn(snapOf()); subs.add(run); tick(run); return () => subs.delete(run); }
+    onSnapshot: (fn) => { const sub = {key: c, run: () => fn(snapOf())}; subs.add(sub); tick(sub.run); return () => subs.delete(sub); }
   };
   function snapOf(){
-    let docs = Object.entries(colOf(c)).map(([id, v]) => docSnap(id, v));
-    if (order) docs.sort((a, b) => { const x = String(a.data()[order.f] || ""), y = String(b.data()[order.f] || ""); return order.desc ? y.localeCompare(x) : x.localeCompare(y); });
-    if (lim) docs = docs.slice(0, lim);
+    const entries = Object.entries(colOf(c));
+    let sliced;
+    if (order){
+      const keyed = entries.map(([id, v]) => ({id, v, k: String(v && v[order.f] != null ? v[order.f] : "")}));
+      keyed.sort((a, b) => order.desc ? b.k.localeCompare(a.k) : a.k.localeCompare(b.k));
+      sliced = (lim ? keyed.slice(0, lim) : keyed).map(e => [e.id, e.v]);
+    } else sliced = lim ? entries.slice(0, lim) : entries;
+    const docs = sliced.map(([id, v]) => docSnap(id, v));
     return {docs, size: docs.length, empty: !docs.length, forEach: f => docs.forEach(f)};
   }
   return q;
@@ -268,11 +292,11 @@ function cannedAsk(q){
     unifi: "ubiquiti", wifi: "mist", "wi-fi": "mist", edr: "sentinelone", s1: "sentinelone", router: "teltonika", routers: "teltonika", switch: "switches"};
   const STOP = new Set(["are", "our", "the", "any", "affected", "does", "what", "which", "how", "and", "for", "with", "have", "running", "version", "versions", "is", "we"]);
   const words = String(q).toLowerCase().split(/[^a-z0-9.\-]+/).filter(w => w.length > 2 && !STOP.has(w)).map(w => ALIAS[w] || w.replace(/s$/, ""));
-  const rows = (data.meta.stack.groups || []).flatMap(g => g.items.map(x => x));
+  const rows = ((data.meta && data.meta.stack && data.meta.stack.groups) || []).flatMap(g => (g.items || []).map(x => x));
   const hits = rows.filter(x => words.some(w => (x.vendor + " " + x.name + " " + (x.notes || "")).toLowerCase().includes(w)));
   if (!hits.length) return "[Demo answer] Nothing in the demo inventory matches that. On the real page, Claude answers from your inventory and open radar items, and says the next sweep will pick up anything brand new.";
-  const list = hits.slice(0, 6).map(x => x.vendor + " " + x.name + " (" + x.deployments.map(d => d.site + " " + (d.version || "version unknown")).join(", ") + ")").join("; ");
-  const open = Object.entries(data.items).filter(([id, it]) => !(data.resolutions[id] && data.resolutions[id].status === "resolved") && hits.some(x => (it.tech || "").toLowerCase().includes(x.vendor.toLowerCase()))).map(([, it]) => it.title);
+  const list = hits.slice(0, 6).map(x => x.vendor + " " + x.name + " (" + (Array.isArray(x.deployments) ? x.deployments : []).map(d => d.site + " " + (d.version || "version unknown")).join(", ") + ")").join("; ");
+  const open = Object.entries(data.items || {}).filter(([id, it]) => !(data.resolutions && data.resolutions[id] && data.resolutions[id].status === "resolved") && hits.some(x => x.vendor && (it.tech || "").toLowerCase().includes(x.vendor.toLowerCase()))).map(([, it]) => it.title);
   return "[Demo answer] In the inventory: " + list + "." + (open.length ? " Open radar items: " + open.slice(0, 4).join("; ") + "." : " No open radar items cover it.");
 }
 function cannedRecs(it){
@@ -302,10 +326,10 @@ const mcp = {callTool: async (server, tool, args) => {
       st.runs = (st.runs || []).concat({at: now, result: "quiet", note: "Demo sweep: no changes"}).slice(-24);
       Object.values(data.vendors).forEach(v => { if (v.source !== "none") v.checkedAt = now; });
       data.log["l-demo-" + Date.now()] = {type: "note", title: "Demo sweep finished", note: "Simulated run; no real sources were checked.", at: now, by: null, agent: "Sweep"};
-      notify();
+      notify(["meta/state", "vendors", "log"]);
     }, 4000);
   } else if (id === "demo-news"){
-    setTimeout(() => { const n = data.meta.news, now = new Date().toISOString(); n.lastCheckedAt = now; delete n.newsRequestedAt; notify(); }, 3000);
+    setTimeout(() => { const n = data.meta.news, now = new Date().toISOString(); n.lastCheckedAt = now; delete n.newsRequestedAt; notify("meta/news"); }, 3000);
   }
   return {ok: true};
 }};
