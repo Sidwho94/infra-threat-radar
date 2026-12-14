@@ -382,6 +382,7 @@ td.act{width:1%;text-align:right;white-space:nowrap}
 .card textarea{width:100%;min-height:88px;border:1px solid var(--line);background:var(--bg);border-radius:6px;padding:10px 12px;resize:vertical}
 .answer{white-space:pre-wrap;font-size:13.5px;min-height:2em}
 .how{margin:0;padding-left:18px;display:grid;gap:6px;font-size:13px;color:var(--muted)}
+.how li{overflow-wrap:anywhere}
 .how b{color:var(--ink);font-weight:600}
 #toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);padding:8px 14px;border-radius:6px;font-size:13px;z-index:20}
 
@@ -436,7 +437,8 @@ td.act{width:1%;text-align:right;white-space:nowrap}
 .gaps li span.hint{display:block}
 .chk{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:8px;margin-top:12px}
 .chk ul{margin:0;padding-left:18px;display:grid;gap:4px;font-size:13px}
-.chk h4{font-size:12px;font-weight:600;margin-bottom:6px}
+.chk li{overflow-wrap:anywhere}
+.chk h4,.chk h3{font-size:12px;font-weight:600;margin-bottom:6px}
 
 /* Guide */
 dialog.guide{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:0;width:min(760px,calc(100% - 32px));max-height:calc(100% - 48px);overflow:auto;box-shadow:0 24px 64px rgba(0,0,0,.35)}
@@ -449,8 +451,8 @@ dialog.guide::backdrop{background:rgba(8,10,16,.6)}
 .guide p,.guide li{font-size:13.5px;color:var(--ink)}
 .guide p{margin:0 0 6px;max-width:68ch}
 .guide ul,.guide ol{margin:0;padding-left:20px;display:grid;gap:5px;max-width:70ch}
-.guide .tabsl{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:6px}
-.guide .tabsl a{display:block;text-decoration:none;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+.guide .tabsl{list-style:none;padding:0;max-width:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:6px}
+.guide .tabsl a{display:block;height:100%;text-decoration:none;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
 .guide .tabsl a:hover{border-color:var(--muted)}
 .guide .tabsl b{display:block;font-size:13px}
 .guide .tabsl span{display:block;font-size:12px;color:var(--muted)}
@@ -480,6 +482,7 @@ dialog.guide::backdrop{background:rgba(8,10,16,.6)}
       <button role="tab" id="t-history" data-tab="history" aria-controls="p-history" aria-selected="false">History</button>
       <button role="tab" id="t-trust" data-tab="trust" aria-controls="p-trust" aria-selected="false">Trust</button>
       <button role="tab" id="t-ask" data-tab="ask" aria-controls="p-ask" aria-selected="false">Ask</button>
+      <button role="tab" id="t-about" data-tab="about" aria-controls="p-about" aria-selected="false">About &amp; hosting</button>
     </nav>
   </div>
 </header>
@@ -604,6 +607,65 @@ dialog.guide::backdrop{background:rgba(8,10,16,.6)}
       </div>
     </div>
   </section>
+
+  <section class="panel" id="p-about" role="tabpanel" aria-labelledby="t-about" hidden>
+    <div class="bh"><h2>About &amp; hosting</h2><p>What this radar does, how to feed it live inventory data via read-only APIs, and how to host it internally on GCP or AWS behind ZTNA.</p></div>
+    <div class="duo" style="margin-bottom:16px">
+      <div class="card">
+        <div class="cap">What this does</div>
+        <h3 style="font-size:15px">Threat intelligence matched to your actual stack</h3>
+        <ol class="how">
+          <li><b>Ingests real public threat intel.</b> Scheduled sweeps track vendor PSIRTs, CISA KEV, NCSC, CERT-EU, security news and official vendor status pages.</li>
+          <li><b>Matches against your inventory.</b> Every CVE or incident is compared per release train against what you actually run, assigning <b>Affects us</b>, <b>Check now</b>, <b>Watching</b> or <b>No match</b>.</li>
+          <li><b>Scores confidence honestly.</b> The <b>Trust</b> tab highlights missing versions, unverified reports and stale sweeps so nothing fails silently.</li>
+          <li><b>Tracks remediation.</b> Teams resolve items with an outcome, ticket key and audit log entry—nothing is deleted.</li>
+        </ol>
+      </div>
+      <div class="card">
+        <div class="cap">Live inventory expansion</div>
+        <h3 style="font-size:15px">Auto-sync via read-only inventory APIs</h3>
+        <p class="hint" style="margin:0">Instead of editing versions by hand, a scheduled collector job can pull live asset and version data via read-only API queries (e.g. REST <span class="mono">GET</span>) and normalize it into <span class="mono">meta/stack</span>:</p>
+        <ul class="how">
+          <li><b>CMDB &amp; asset registers:</b> Snipe-IT (<span class="mono">GET /api/v1/hardware</span>), ServiceNow CMDB, NetBox.</li>
+          <li><b>Endpoint &amp; MDM:</b> Jamf Pro, Microsoft Intune / Graph, SentinelOne, Chrome Enterprise.</li>
+          <li><b>Network &amp; cloud:</b> FortiManager, Cisco Meraki / Catalyst Center, Juniper Mist, UniFi, AWS/GCP asset inventories.</li>
+          <li><b>Least privilege &amp; zero PII:</b> Use short-lived IAM / Workload Identity where supported (or scoped read-only tokens in a secret manager), strip user/owner PII during normalization so it never enters LLM prompts, and never call vendor APIs from the UI.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="bh" style="margin-top:8px"><h2 style="font-size:16px">Hosting internally on GCP or AWS behind ZTNA</h2><p>Keep the radar completely off the public internet: private ingress only, IdP SSO + MFA at the ZTNA edge, and outbound egress restricted to threat-intel and inventory APIs.</p></div>
+    <div class="chk" style="margin-top:0">
+      <div class="card">
+        <div class="cap">Google Cloud (GCP)</div>
+        <h3 style="font-size:14px;margin:0">Private Cloud Run + Firestore / Cloud SQL</h3>
+        <ul>
+          <li><b>UI &amp; API:</b> Cloud Run (<span class="mono">ingress=internal-and-cloud-load-balancing</span>) behind an Internal Application Load Balancer.</li>
+          <li><b>ZTNA edge:</b> <b>Cloud IAP / BeyondCorp Enterprise</b> (or Cloudflare Access / Tailscale / Zscaler ZPA) enforcing Google Workspace or Entra ID SSO + device posture.</li>
+          <li><b>Data store:</b> Firestore (native match for the document model) or Cloud SQL (PostgreSQL).</li>
+          <li><b>Collectors &amp; sweeps:</b> Cloud Scheduler triggering Cloud Run Jobs for inventory API syncs and advisory sweeps; Workload Identity + <b>Secret Manager</b>; egress via Cloud NAT + <b>Secure Web Proxy</b> (or Cloud NGFW FQDN rules) with allowlisted domains.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <div class="cap">Amazon Web Services (AWS)</div>
+        <h3 style="font-size:14px;margin:0">Private ECS Fargate + DynamoDB / RDS</h3>
+        <ul>
+          <li><b>UI &amp; API:</b> ECS Fargate in private subnets behind an internal ALB (or private reverse proxy to S3) with no public IP.</li>
+          <li><b>ZTNA edge:</b> <b>AWS Verified Access</b> (or Cloudflare Access / Tailscale / Zscaler ZPA) enforcing Entra ID / Okta SSO + device trust before traffic reaches the ALB.</li>
+          <li><b>Data store:</b> DynamoDB (matching the collection/doc layout) or Aurora / RDS PostgreSQL.</li>
+          <li><b>Collectors &amp; sweeps:</b> EventBridge Scheduler triggering Lambda or ECS scheduled tasks for inventory API syncs and sweeps; IAM task roles + <b>AWS Secrets Manager</b>; egress controlled via NAT Gateway + Network Firewall domain allowlists.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <div class="cap">Security &amp; RBAC controls</div>
+        <h3 style="font-size:14px;margin:0">Zero-trust guardrails</h3>
+        <ul>
+          <li><b>No public exposure:</b> Private DNS + ZTNA tunnel/proxy only; reject direct origin access, cryptographically verify signed ZTNA JWTs at the API (e.g. IAP, Verified Access or Access JWT headers), and enforce RBAC server-side.</li>
+          <li><b>Role separation:</b> Map IdP groups to <span class="mono">admin</span> (inventory/settings), <span class="mono">interact</span> (resolve/reopen items) and <span class="mono">view</span> (read-only stakeholders).</li>
+          <li><b>Prompt &amp; egress isolation:</b> Keep sweep workers separate from internal inventory credentials; self-host fonts if air-gapped; log all resolutions and sync runs to SIEM.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
 </main>
 
 <dialog class="guide" id="guide" aria-labelledby="guideH">
@@ -624,6 +686,7 @@ dialog.guide::backdrop{background:rgba(8,10,16,.6)}
         <li><a href="#history" data-tab="history"><b>History</b><span>Every new item, verdict change and resolution, plus the last 24 sweeps</span></a></li>
         <li><a href="#trust" data-tab="trust"><b>Trust</b><span>How far to trust the facts and verdicts, and what would improve them</span></a></li>
         <li><a href="#ask" data-tab="ask"><b>Ask</b><span>Ask whether something you heard about touches us</span></a></li>
+        <li><a href="#about" data-tab="about"><b>About &amp; hosting</b><span>How it works, live inventory API expansion, and GCP/AWS ZTNA hosting</span></a></li>
       </ul>
     </section>
     <section>
@@ -728,7 +791,7 @@ const S = {items:[], res:Object.create(null), log:[], vendors:[], stack:null, st
 const $ = id => document.getElementById(id);
 const NS = "http://www.w3.org/2000/svg";
 const esc = v => String(v == null ? "" : v).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const safeUrl = u => { try { const x = new URL(String(u)); return (x.protocol === "https:" || x.protocol === "http:") ? x.href : null; } catch(e){ return null; } };
+const safeUrl = u => { try { const x = new URL(String(u)); return (x.protocol === "https:" && !x.username && !x.password) ? x.href : null; } catch(e){ return null; } };
 const arr = v => Array.isArray(v) ? v : [];
 const toDate = v => { if (!v) return 0; const t = typeof v === "number" ? v : Date.parse(v); return (isNaN(t) || Math.abs(t) > 8.64e15) ? 0 : t; };
 const fmt = v => { const t = toDate(v); return t ? new Date(t).toLocaleString(undefined, {day:"numeric", month:"short", hour:"2-digit", minute:"2-digit"}) : "—"; };
@@ -918,7 +981,7 @@ function renderLatest(){
 /* ---------- Trust ---------- */
 const VENDOR_MANAGED = /^(saas|vendor-hosted|cloud-hosted|hosted)$/i;
 const UNKNOWN_VER = v => !v || /^(pending|unknown|tbc|tbd|\?)$/i.test(String(v).trim());
-const UNKNOWN_RUN = r => !r || /not recorded|unknown|blank/i.test(String(r));
+const UNKNOWN_RUN = r => !r || (!vParse(r).length && /not recorded|unknown|blank/i.test(String(r)));
 function trustCalc(){
   const open = S.items.filter(i => !isResolved(i));
   const verified = open.filter(isVerified);
@@ -1077,7 +1140,7 @@ function fixState(it, preMatched){
       /* Only consult the deployment-specific note when d.version is blank or unjudged; never override a vulnerable version. */
       if (d.note && NOTE_YES.test(d.note) && !NOTE_NO.test(d.note)){
         let best = null;
-        vParse(d.note).forEach(v => { const j = vJudge(v, fixes); if (j && (!best || (j === "fixed" && best.j !== "fixed"))) best = {j, ver:v.raw}; });
+        vParse(d.note).forEach(v => { const j = vJudge(v, fixes); if (j && (!best || (j === "vuln" && best.j !== "vuln"))) best = {j, ver:v.raw}; });
         if (best){ rows.push({name, j:best.j, ver:best.ver, src:"notes"}); return; }
       }
       if (UNKNOWN_VER(d.version)) rows.push({name, j:"unk", ver:"unknown", src:"version"});
@@ -1918,7 +1981,7 @@ $("askBtn").addEventListener("click", async () => {
 $("stopBtn").addEventListener("click", () => { if (askCtl) askCtl.abort(); });
 
 /* ---------- Tabs ---------- */
-const TABS = ["overview","act","feed","vendors","inventory","history","trust","ask"];
+const TABS = ["overview","act","feed","vendors","inventory","history","trust","ask","about"];
 function showTab(t){
   if (!TABS.includes(t)) t = "overview";
   S.tab = t;

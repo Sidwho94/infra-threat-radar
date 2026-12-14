@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
 <title>Infra Threat Radar · Demo</title>
-<meta name="claude:search" content="Demo of an infrastructure security radar for a fictional company. A radar scope and lists show security advisories, breaches and vendor status matched against an IT inventory of firewalls, Wi-Fi, endpoint agents and SaaS apps, each with a verdict such as Affects us or Check now. All data is fictional and changes stay in the browser.">
+<meta name="claude:search" content="Demo of an infrastructure security radar matching a fictional company inventory against real-world CVEs, CISA KEV entries, vendor advisories, status pages and security news, with verdicts such as Affects us or Check now. Changes stay in the browser.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta name="referrer" content="no-referrer">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -383,6 +383,7 @@ td.act{width:1%;text-align:right;white-space:nowrap}
 .card textarea{width:100%;min-height:88px;border:1px solid var(--line);background:var(--bg);border-radius:6px;padding:10px 12px;resize:vertical}
 .answer{white-space:pre-wrap;font-size:13.5px;min-height:2em}
 .how{margin:0;padding-left:18px;display:grid;gap:6px;font-size:13px;color:var(--muted)}
+.how li{overflow-wrap:anywhere}
 .how b{color:var(--ink);font-weight:600}
 #toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);padding:8px 14px;border-radius:6px;font-size:13px;z-index:20}
 
@@ -437,7 +438,8 @@ td.act{width:1%;text-align:right;white-space:nowrap}
 .gaps li span.hint{display:block}
 .chk{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:8px;margin-top:12px}
 .chk ul{margin:0;padding-left:18px;display:grid;gap:4px;font-size:13px}
-.chk h4{font-size:12px;font-weight:600;margin-bottom:6px}
+.chk li{overflow-wrap:anywhere}
+.chk h4,.chk h3{font-size:12px;font-weight:600;margin-bottom:6px}
 
 /* Guide */
 dialog.guide{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:0;width:min(760px,calc(100% - 32px));max-height:calc(100% - 48px);overflow:auto;box-shadow:0 24px 64px rgba(0,0,0,.35)}
@@ -450,8 +452,8 @@ dialog.guide::backdrop{background:rgba(8,10,16,.6)}
 .guide p,.guide li{font-size:13.5px;color:var(--ink)}
 .guide p{margin:0 0 6px;max-width:68ch}
 .guide ul,.guide ol{margin:0;padding-left:20px;display:grid;gap:5px;max-width:70ch}
-.guide .tabsl{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:6px}
-.guide .tabsl a{display:block;text-decoration:none;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+.guide .tabsl{list-style:none;padding:0;max-width:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:6px}
+.guide .tabsl a{display:block;height:100%;text-decoration:none;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
 .guide .tabsl a:hover{border-color:var(--muted)}
 .guide .tabsl b{display:block;font-size:13px}
 .guide .tabsl span{display:block;font-size:12px;color:var(--muted)}
@@ -488,6 +490,7 @@ dialog.guide::backdrop{background:rgba(8,10,16,.6)}
       <button role="tab" id="t-history" data-tab="history" aria-controls="p-history" aria-selected="false">History</button>
       <button role="tab" id="t-trust" data-tab="trust" aria-controls="p-trust" aria-selected="false">Trust</button>
       <button role="tab" id="t-ask" data-tab="ask" aria-controls="p-ask" aria-selected="false">Ask</button>
+      <button role="tab" id="t-about" data-tab="about" aria-controls="p-about" aria-selected="false">About &amp; hosting</button>
     </nav>
   </div>
 </header>
@@ -612,6 +615,65 @@ dialog.guide::backdrop{background:rgba(8,10,16,.6)}
       </div>
     </div>
   </section>
+
+  <section class="panel" id="p-about" role="tabpanel" aria-labelledby="t-about" hidden>
+    <div class="bh"><h2>About &amp; hosting</h2><p>What this radar does, how to feed it live inventory data via read-only APIs, and how to host it internally on GCP or AWS behind ZTNA.</p></div>
+    <div class="duo" style="margin-bottom:16px">
+      <div class="card">
+        <div class="cap">What this does</div>
+        <h3 style="font-size:15px">Threat intelligence matched to your actual stack</h3>
+        <ol class="how">
+          <li><b>Ingests real public threat intel.</b> Scheduled sweeps track vendor PSIRTs, CISA KEV, NCSC, CERT-EU, security news and official vendor status pages.</li>
+          <li><b>Matches against your inventory.</b> Every CVE or incident is compared per release train against what you actually run, assigning <b>Affects us</b>, <b>Check now</b>, <b>Watching</b> or <b>No match</b>.</li>
+          <li><b>Scores confidence honestly.</b> The <b>Trust</b> tab highlights missing versions, unverified reports and stale sweeps so nothing fails silently.</li>
+          <li><b>Tracks remediation.</b> Teams resolve items with an outcome, ticket key and audit log entry—nothing is deleted.</li>
+        </ol>
+      </div>
+      <div class="card">
+        <div class="cap">Live inventory expansion</div>
+        <h3 style="font-size:15px">Auto-sync via read-only inventory APIs</h3>
+        <p class="hint" style="margin:0">Instead of editing versions by hand, a scheduled collector job can pull live asset and version data via read-only API queries (e.g. REST <span class="mono">GET</span>) and normalize it into <span class="mono">meta/stack</span>:</p>
+        <ul class="how">
+          <li><b>CMDB &amp; asset registers:</b> Snipe-IT (<span class="mono">GET /api/v1/hardware</span>), ServiceNow CMDB, NetBox.</li>
+          <li><b>Endpoint &amp; MDM:</b> Jamf Pro, Microsoft Intune / Graph, SentinelOne, Chrome Enterprise.</li>
+          <li><b>Network &amp; cloud:</b> FortiManager, Cisco Meraki / Catalyst Center, Juniper Mist, UniFi, AWS/GCP asset inventories.</li>
+          <li><b>Least privilege &amp; zero PII:</b> Use short-lived IAM / Workload Identity where supported (or scoped read-only tokens in a secret manager), strip user/owner PII during normalization so it never enters LLM prompts, and never call vendor APIs from the UI.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="bh" style="margin-top:8px"><h2 style="font-size:16px">Hosting internally on GCP or AWS behind ZTNA</h2><p>Keep the radar completely off the public internet: private ingress only, IdP SSO + MFA at the ZTNA edge, and outbound egress restricted to threat-intel and inventory APIs.</p></div>
+    <div class="chk" style="margin-top:0">
+      <div class="card">
+        <div class="cap">Google Cloud (GCP)</div>
+        <h3 style="font-size:14px;margin:0">Private Cloud Run + Firestore / Cloud SQL</h3>
+        <ul>
+          <li><b>UI &amp; API:</b> Cloud Run (<span class="mono">ingress=internal-and-cloud-load-balancing</span>) behind an Internal Application Load Balancer.</li>
+          <li><b>ZTNA edge:</b> <b>Cloud IAP / BeyondCorp Enterprise</b> (or Cloudflare Access / Tailscale / Zscaler ZPA) enforcing Google Workspace or Entra ID SSO + device posture.</li>
+          <li><b>Data store:</b> Firestore (native match for the document model) or Cloud SQL (PostgreSQL).</li>
+          <li><b>Collectors &amp; sweeps:</b> Cloud Scheduler triggering Cloud Run Jobs for inventory API syncs and advisory sweeps; Workload Identity + <b>Secret Manager</b>; egress via Cloud NAT + <b>Secure Web Proxy</b> (or Cloud NGFW FQDN rules) with allowlisted domains.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <div class="cap">Amazon Web Services (AWS)</div>
+        <h3 style="font-size:14px;margin:0">Private ECS Fargate + DynamoDB / RDS</h3>
+        <ul>
+          <li><b>UI &amp; API:</b> ECS Fargate in private subnets behind an internal ALB (or private reverse proxy to S3) with no public IP.</li>
+          <li><b>ZTNA edge:</b> <b>AWS Verified Access</b> (or Cloudflare Access / Tailscale / Zscaler ZPA) enforcing Entra ID / Okta SSO + device trust before traffic reaches the ALB.</li>
+          <li><b>Data store:</b> DynamoDB (matching the collection/doc layout) or Aurora / RDS PostgreSQL.</li>
+          <li><b>Collectors &amp; sweeps:</b> EventBridge Scheduler triggering Lambda or ECS scheduled tasks for inventory API syncs and sweeps; IAM task roles + <b>AWS Secrets Manager</b>; egress controlled via NAT Gateway + Network Firewall domain allowlists.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <div class="cap">Security &amp; RBAC controls</div>
+        <h3 style="font-size:14px;margin:0">Zero-trust guardrails</h3>
+        <ul>
+          <li><b>No public exposure:</b> Private DNS + ZTNA tunnel/proxy only; reject direct origin access, cryptographically verify signed ZTNA JWTs at the API (e.g. IAP, Verified Access or Access JWT headers), and enforce RBAC server-side.</li>
+          <li><b>Role separation:</b> Map IdP groups to <span class="mono">admin</span> (inventory/settings), <span class="mono">interact</span> (resolve/reopen items) and <span class="mono">view</span> (read-only stakeholders).</li>
+          <li><b>Prompt &amp; egress isolation:</b> Keep sweep workers separate from internal inventory credentials; self-host fonts if air-gapped; log all resolutions and sync runs to SIEM.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
 </main>
 
 <dialog class="guide" id="guide" aria-labelledby="guideH">
@@ -632,6 +694,7 @@ dialog.guide::backdrop{background:rgba(8,10,16,.6)}
         <li><a href="#history" data-tab="history"><b>History</b><span>Every new item, verdict change and resolution, plus the last 24 sweeps</span></a></li>
         <li><a href="#trust" data-tab="trust"><b>Trust</b><span>How far to trust the facts and verdicts, and what would improve them</span></a></li>
         <li><a href="#ask" data-tab="ask"><b>Ask</b><span>Ask whether something you heard about touches us</span></a></li>
+        <li><a href="#about" data-tab="about"><b>About &amp; hosting</b><span>How it works, live inventory API expansion, and GCP/AWS ZTNA hosting</span></a></li>
       </ul>
     </section>
     <section>
@@ -677,11 +740,12 @@ dialog.guide::backdrop{background:rgba(8,10,16,.6)}
 <script>
 /* Demo runtime for Infra Threat Radar.
    Stands in for claude.ai's window.claude so the page runs on any static host (GitHub Pages).
-   Everything here is FICTIONAL: the organisation, sites, versions, advisories (DEMO- ids), incidents and news.
+   The company and inventory (Example Co, sites, device names and versions) are FICTIONAL;
+   the CVEs, security advisories, vendor status pages and security news are REAL public intelligence.
    Changes are kept in this browser only (localStorage) and can be reset. */
 (function(){
 "use strict";
-const KEY = "itr-demo-v1";
+const KEY = "itr-demo-v2";
 const H = 3600000, D = 24 * H;
 const iso = ms => new Date(ms).toISOString();
 
@@ -692,18 +756,18 @@ function seed(){
     sites: [...new Set(deployments.map(d => d.site))], version: deployments.length === 1 ? deployments[0].version : ""});
   const stack = {groups: [
     {name: "Network edge", area: "edge", items: [
-      row("Fortinet", "HQ-FW-1", [dep("HQ", "7.4.4")], "FortiGate 200F, HA primary."),
-      row("Fortinet", "HQ-FW-2", [dep("HQ", "7.4.4")], "FortiGate 200F, HA secondary."),
-      row("Fortinet", "MAN-FW-1", [dep("MAN", "7.2.8")], "FortiGate 100F."),
-      row("Fortinet", "DUB-FW-1", [dep("DUB", "7.4.3")], "FortiGate 60F."),
+      row("Fortinet", "HQ-FW-1", [dep("HQ", "7.4.8")], "FortiGate 200F, HA primary (fictional asset)."),
+      row("Fortinet", "HQ-FW-2", [dep("HQ", "7.4.8")], "FortiGate 200F, HA secondary (fictional asset)."),
+      row("Fortinet", "MAN-FW-1", [dep("MAN", "7.2.11")], "FortiGate 100F."),
+      row("Fortinet", "DUB-FW-1", [dep("DUB", "7.4.7")], "FortiGate 60F."),
       row("Fortinet", "LIS-FW-1", [dep("LIS", "")], "FortiGate 60F. Version not recorded yet."),
       row("Fortinet", "FortiGate Cloud", [dep("Cloud", "SaaS")], "Central logging and config backups."),
       row("Cisco", "ASA Virtual", [dep("Cloud", "9.20.2")], "Remote-access VPN head-end."),
-      row("Teltonika", "RutOS", [dep("MAN", "7.08"), dep("DUB", "7.08"), dep("LIS", "7.10")], "4G/5G failover routers.")
+      row("Teltonika", "RutOS", [dep("MAN", "7.24.1"), dep("DUB", "7.24.1"), dep("LIS", "7.24.4")], "4G/5G failover routers.")
     ]},
     {name: "Wi-Fi & OOB", area: "lan", items: [
       row("Juniper", "Mist Cloud", [dep("Cloud", "SaaS")], "Wi-Fi at HQ and MAN."),
-      row("Ubiquiti", "UniFi OS (gateway)", [dep("LIS", "4.0.6")]),
+      row("Ubiquiti", "UniFi OS (gateway)", [dep("LIS", "5.1.30")], "UniFi gateway at Lisbon office."),
       row("Ubiquiti", "UniFi switches", [dep("DUB", "7.1.26"), dep("LIS", "7.1.26")]),
       row("Ubiquiti", "UniFi access points", [dep("DUB", "6.6.77"), dep("LIS", "6.6.55")]),
       row("Ubiquiti", "UniFi Official Hosting", [dep("Cloud", "SaaS")], "Hosted UniFi OS for cloud Wi-Fi management."),
@@ -721,146 +785,190 @@ function seed(){
     ]},
     {name: "Identity & SaaS", area: "identity", items: [
       row("Google", "Workspace", [dep("Cloud", "SaaS")], "Primary identity provider."),
+      row("Microsoft", "Microsoft 365 & Entra ID", [dep("Cloud", "SaaS")], "Secondary federation and Exchange Online (no on-prem Exchange)."),
       row("Atlassian", "Jira and Confluence Cloud", [dep("Cloud", "SaaS")]),
       row("Slack", "Slack", [dep("Cloud", "SaaS")]),
-      row("Miro", "Miro", [dep("Cloud", "SaaS")]),
-      row("1Password", "1Password Business", [dep("Cloud", "SaaS")]),
-      row("Northwind", "Northwind Helpdesk", [dep("Cloud", "SaaS")], "Fictional helpdesk SaaS used in this demo.")
+      row("1Password", "1Password Business", [dep("Cloud", "SaaS")])
     ]},
     {name: "Cloud", area: "cloud", items: [
-      row("Snipe-IT", "Snipe-IT", [dep("Cloud", "7.1.15")], "Asset register, self-hosted."),
+      row("HashiCorp", "Vault", [dep("Cloud", "1.21.12")], "Self-hosted internal secrets store."),
+      row("HashiCorp", "HCP Terraform", [dep("Cloud", "SaaS")], "Infrastructure-as-code pipeline."),
+      row("Microsoft", "Windows Server / IIS", [dep("HQ", "2025"), dep("Cloud", "")], "Internal web apps running .NET / ASP.NET on IIS."),
+      row("Snipe-IT", "Snipe-IT", [dep("Cloud", "8.7.2")], "Asset register, self-hosted."),
       row("Example Co IT", "Asset sync job", [dep("Cloud", "1.4.0")], "Nightly asset sync, owned by IT.")
     ]}
   ]};
 
-  const src = (title, primary) => ({title, url: "https://example.com/demo-advisory", primary: !!primary});
+  const src = (title, url, primary) => ({title, url, primary: !!primary});
   const items = {
-    "demo-fortios-sslvpn": {title: "FortiOS SSL-VPN heap overflow allows remote code execution", kind: "vulnerability", area: "edge", severity: "critical", verdict: "affected",
-      exploited: true, kev: true, verified: true, cve: "DEMO-2026-0001", tech: "Fortinet FortiOS",
-      running: "HQ-FW-1 7.4.4, HQ-FW-2 7.4.4, MAN-FW-1 7.2.8, DUB-FW-1 7.4.3, LIS-FW-1 unknown", fixed: "7.4.6 / 7.2.11", sites: ["HQ", "MAN", "DUB", "LIS"],
-      published: ago(2 * D), foundAt: ago(2 * D - 3 * H), updatedAt: ago(5 * H),
-      summary: "Fictional example. A heap overflow in the SSL-VPN daemon lets an unauthenticated attacker run code on the firewall. The vendor reports limited exploitation.",
-      forUs: "All four recorded FortiGates are below the fixed builds. LIS-FW-1 has no version in the inventory, so confirm it first. Exposure depends on SSL-VPN being enabled.",
-      actions: ["Confirm whether SSL-VPN is enabled on each FortiGate", "Upgrade HQ-FW-2 then HQ-FW-1 to 7.4.6", "Upgrade MAN-FW-1 to 7.2.11 and DUB-FW-1 to 7.4.6", "Record LIS-FW-1's version and upgrade if needed"],
-      evidence: ["Inventory: four FortiGates below the fixed builds", "Vendor advisory lists 7.4.0–7.4.5 and 7.2.0–7.2.10 as affected"],
-      sources: [src("Vendor advisory (demo)", true), src("KEV entry (demo)", true)]},
-    "demo-rutos-injection": {title: "RutOS web UI command injection for authenticated users", kind: "vulnerability", area: "edge", severity: "medium", verdict: "affected",
-      exploited: false, kev: false, verified: true, cve: "DEMO-2026-0002", tech: "Teltonika RutOS", running: "MAN 7.08, DUB 7.08, LIS 7.10", fixed: "7.09", sites: ["MAN", "DUB"],
-      published: ago(4 * D), foundAt: ago(4 * D), updatedAt: ago(4 * D),
-      summary: "Fictional example. An authenticated user of the router's web interface can inject OS commands.",
-      forUs: "MAN and DUB run 7.08, below the fix. LIS is on 7.10 and not affected.",
-      actions: ["Upgrade MAN and DUB routers to 7.09 or later", "Confirm the web UI is not reachable from WAN"],
-      evidence: ["Inventory: RutOS 7.08 at MAN and DUB"], sources: [src("Vendor advisory (demo)", true)]},
-    "demo-s1-windows-lpe": {title: "SentinelOne Windows agent local privilege escalation", kind: "vulnerability", area: "endpoint", severity: "high", verdict: "affected",
-      exploited: false, kev: false, verified: true, cve: "DEMO-2026-0003", tech: "SentinelOne Agent (Windows)", running: "24.1.5", fixed: "24.1.6", sites: ["Endpoints"],
-      published: ago(6 * D), foundAt: ago(6 * D), updatedAt: ago(1 * D),
-      summary: "Fictional example. A local user can abuse an installer component to gain SYSTEM rights.",
-      forUs: "The Windows agent is on 24.1.5; the fix is in 24.1.6. macOS and Linux agents are not affected.",
-      actions: ["Move the Windows upgrade policy to 24.1.6", "Check the rollout reached all Windows devices"],
-      evidence: ["Inventory: Windows agent 24.1.5"], sources: [src("Vendor advisory (demo)", true)]},
-    "demo-asa-webvpn-dos": {title: "Cisco ASA WebVPN crafted request can reload the device", kind: "vulnerability", area: "edge", severity: "high", verdict: "check",
-      exploited: false, kev: false, verified: true, cve: "DEMO-2026-0004", tech: "Cisco ASA Virtual", running: "9.20.2", fixed: "9.20.3", sites: ["Cloud"],
-      published: ago(3 * D), foundAt: ago(3 * D), updatedAt: ago(3 * D),
-      summary: "Fictional example. A crafted HTTPS request to WebVPN can cause a reload. Only devices with WebVPN enabled are affected.",
-      forUs: "ASA Virtual is on 9.20.2, below the fix. Whether it is exposed depends on WebVPN being enabled, which the radar can't see.",
-      actions: ["Check whether WebVPN is enabled", "If it is, schedule the 9.20.3 upgrade"], evidence: [], sources: [src("Vendor advisory (demo)", true)]},
-    "demo-chrome-v8": {title: "Chrome V8 type confusion exploited in the wild", kind: "vulnerability", area: "endpoint", severity: "high", verdict: "check",
-      exploited: true, kev: true, verified: true, cve: "DEMO-2026-0005", tech: "Google Chrome", running: "", fixed: "131.0.6778.204", sites: ["Endpoints"],
-      published: ago(1 * D), foundAt: ago(20 * H), updatedAt: ago(20 * H),
-      summary: "Fictional example. A type confusion bug in V8 is being exploited through malicious web pages.",
-      forUs: "Chrome is in the inventory but its version varies by device. Check the fleet has updated.",
-      actions: ["Check the Chrome version report in your device management console", "Force a relaunch for devices below the fix"], evidence: [], sources: [src("Browser release notes (demo)", true)]},
-    "demo-opengear-ssh": {title: "Opengear console server SSH key exchange weakness", kind: "vulnerability", area: "lan", severity: "medium", verdict: "check",
-      exploited: false, kev: false, verified: false, cve: "DEMO-2026-0006", tech: "Opengear OM1200", running: "HQ 24.07, MAN unknown", fixed: "24.11", sites: ["HQ", "MAN"],
-      published: ago(9 * D), foundAt: ago(9 * D), updatedAt: ago(9 * D),
-      summary: "Fictional example. Older firmware still offers a weak SSH key exchange that allows downgrade on a hostile network.",
-      forUs: "HQ runs 24.07, below the fix. MAN's version is not recorded.",
-      actions: ["Record MAN's firmware version", "Plan the 24.11 upgrade for both"], evidence: [], sources: [src("Community report (demo)", false)]},
-    "demo-unifi-ap": {title: "UniFi access point firmware fixes a Wi-Fi stack crash", kind: "vulnerability", area: "lan", severity: "low", verdict: "watch",
-      exploited: false, kev: false, verified: true, cve: "DEMO-2026-0007", tech: "Ubiquiti UniFi access points", running: "DUB 6.6.77, LIS 6.6.55", fixed: "6.6.77", sites: ["LIS"],
-      published: ago(12 * D), foundAt: ago(12 * D), updatedAt: ago(2 * D),
-      summary: "Fictional example. Malformed management frames can crash the AP's radio stack until reboot.",
-      forUs: "DUB is already on the fixed build. LIS is one release behind; low risk, update at the next window.",
-      actions: ["Update LIS access points at the next maintenance window"], evidence: [], sources: [src("Release notes (demo)", true)]},
-    "demo-catalyst-clear": {title: "IOS XE web UI privilege escalation", kind: "vulnerability", area: "lan", severity: "critical", verdict: "clear",
-      exploited: false, kev: false, verified: true, cve: "DEMO-2026-0008", tech: "Cisco Catalyst 9200 switches", running: "HQ 17.9.4, MAN 17.9.4", fixed: "17.9.4", sites: ["HQ", "MAN"],
-      published: ago(10 * D), foundAt: ago(10 * D), updatedAt: ago(10 * D),
-      summary: "Fictional example. An unauthenticated user of the HTTP server can create an admin account.",
-      forUs: "Both switch stacks are already on 17.9.4, the fixed build.", actions: [], evidence: [], sources: [src("Vendor advisory (demo)", true)]},
-    "demo-northwind-breach": {title: "Northwind Helpdesk reports unauthorised access to support tickets", kind: "breach", area: "identity", severity: "high", verdict: "check",
-      exploited: true, kev: false, verified: true, cve: "", tech: "Northwind Helpdesk", running: "SaaS", fixed: "", sites: ["Cloud"],
-      published: ago(1 * D), foundAt: ago(22 * H), updatedAt: ago(6 * H),
-      summary: "Fictional vendor and incident. An attacker used a stolen support-engineer session to read customer tickets for two days.",
-      forUs: "We use Northwind Helpdesk. Check whether tickets contained credentials or API keys and rotate any that did.",
-      actions: ["Search tickets from the affected window for secrets", "Rotate any secrets found", "Review Northwind admin sign-ins"], evidence: [], sources: [src("Vendor notice (demo)", true)]},
-    "demo-workspace-phish": {title: "Consent-phishing campaign targets Google Workspace admins", kind: "attack", area: "identity", severity: "medium", verdict: "watch",
-      exploited: true, kev: false, verified: false, cve: "", tech: "Google Workspace", running: "SaaS", fixed: "", sites: ["Cloud"],
-      published: ago(2 * D), foundAt: ago(2 * D), updatedAt: ago(2 * D),
-      summary: "Fictional example. Lures impersonating a shared-document notice ask admins to approve an OAuth app with broad scopes.",
-      forUs: "We use Workspace for identity. Nothing to patch, but check third-party app access controls.",
-      actions: ["Restrict unconfigured third-party apps", "Review recently authorised OAuth apps"], evidence: [], sources: [src("Threat report (demo)", false)]},
-    "demo-slack-token": {title: "Leaked Slack tokens found in public code repositories", kind: "signal", area: "identity", severity: "low", verdict: "watch",
-      exploited: false, kev: false, verified: false, cve: "", tech: "Slack", running: "SaaS", fixed: "", sites: ["Cloud"],
+    "fortios-cve-2025-25249": {title: "FortiOS CAPWAP cw_acd heap overflow allows unauthenticated RCE", kind: "vulnerability", area: "edge", severity: "critical", verdict: "affected",
+      exploited: true, kev: true, verified: true, cve: "CVE-2025-25249", tech: "Fortinet FortiOS",
+      running: "HQ-FW-1 7.4.8, HQ-FW-2 7.4.8, MAN-FW-1 7.2.11, DUB-FW-1 7.4.7, LIS-FW-1 unknown", fixed: "7.4.9 / 7.2.12", sites: ["HQ", "MAN", "DUB", "LIS"],
+      published: ago(3 * D), foundAt: ago(3 * D - 2 * H), updatedAt: ago(4 * H),
+      summary: "A CVSS 9.8 heap-based buffer overflow in the FortiOS CAPWAP wireless aggregate controller daemon (cw_acd, FG-IR-25-084) lets an unauthenticated remote attacker execute arbitrary code via crafted packets. Listed on CISA KEV.",
+      forUs: "All four recorded FortiGates are below the fixed builds (7.4.9 and 7.2.12). LIS-FW-1 has no version in the inventory, so confirm it first. Remove fabric access on interfaces as an interim mitigation.",
+      actions: ["Confirm whether fabric access is enabled on each FortiGate interface", "Upgrade HQ-FW-2 then HQ-FW-1 to 7.4.10+ (also clears CVE-2025-61624)", "Upgrade DUB-FW-1 to 7.4.10+ and MAN-FW-1 to 7.2.12 (or migrate to 7.4)", "Record LIS-FW-1's version and upgrade if below fix"],
+      evidence: ["Inventory: four FortiGates below 7.4.9 / 7.2.12; LIS-FW-1 unknown", "FortiGuard FG-IR-25-084 lists 7.4.0–7.4.8 and 7.2.0–7.2.11 as affected"],
+      sources: [src("FortiGuard PSIRT FG-IR-25-084", "https://www.fortiguard.com/psirt/FG-IR-25-084", true), src("NVD CVE-2025-25249", "https://nvd.nist.gov/vuln/detail/CVE-2025-25249", true), src("CISA KEV Catalog", "https://www.cisa.gov/known-exploited-vulnerabilities-catalog", true)]},
+    "msft-cve-2026-142748-nemesiis": {title: "Microsoft ASP.NET / IIS (\"NemesIIS\") RCE actively exploited in the wild", kind: "vulnerability", area: "cloud", severity: "critical", verdict: "check",
+      exploited: true, kev: true, verified: true, cve: "CVE-2026-142748", tech: "Microsoft Windows Server / IIS",
+      running: "HQ 2025, Cloud unknown", fixed: "Dec 2026 CU", sites: ["HQ", "Cloud"],
+      published: ago(2 * D), foundAt: ago(2 * D - 4 * H), updatedAt: ago(5 * H),
+      summary: "A CVSS 9.8 code-injection vulnerability in ASP.NET / IIS (\"NemesIIS\") allows unauthenticated remote code execution. Active exploitation began within hours of Patch Tuesday disclosure and CISA added it to KEV.",
+      forUs: "We run Windows Server / IIS at HQ and in Cloud, and the inventory doesn't record KB patch levels. Check whether the December 2026 cumulative update is installed and rotate any exposed app secrets.",
+      actions: ["Verify December 2026 .NET/ASP.NET security updates on all IIS hosts", "Confirm no unpatched IIS endpoints are internet-exposed", "Audit IIS logs for suspicious requests and rotate exposed secrets"],
+      evidence: ["Inventory: Microsoft Windows Server / IIS at HQ and Cloud (KB level not tracked)", "CISA KEV and MSRC confirm active exploitation"],
+      sources: [src("MSRC CVE-2026-142748", "https://msrc.microsoft.com/update-guide/vulnerability/CVE-2026-142748", true), src("CISA KEV Catalog", "https://www.cisa.gov/known-exploited-vulnerabilities-catalog", true), src("NVD CVE-2026-142748", "https://nvd.nist.gov/vuln/detail/CVE-2026-142748", true)]},
+    "hashicorp-hcsec-2026-64": {title: "HashiCorp CI & GitHub breach disrupts HCP Terraform (HCSEC-2026-64)", kind: "breach", area: "cloud", severity: "high", verdict: "check",
+      exploited: true, kev: false, verified: true, cve: "", tech: "HashiCorp HCP Terraform",
+      running: "SaaS", fixed: "", sites: ["Cloud"],
+      published: ago(2 * D), foundAt: ago(40 * H), updatedAt: ago(3 * H),
+      summary: "Compromised GitHub automation accounts pushed malicious branches into core HashiCorp repositories (HCSEC-2026-64), leading HashiCorp to disrupt HCP Terraform operations and rotate signing credentials. Official self-hosted binaries were reported unimpacted.",
+      forUs: "We use HCP Terraform for IaC pipelines. Check whether any workspaces pulled unpinned provider builds during the incident window and rotate CI/workspace tokens.",
+      actions: ["Review HCP Terraform run history during the incident window", "Verify Terraform providers are version- and lockfile-pinned", "Rotate HCP Terraform API tokens and cloud provider credentials used in runs"],
+      evidence: ["Inventory: HashiCorp HCP Terraform (SaaS) in Cloud", "HashiCorp advisory HCSEC-2026-64 confirms CI/GitHub incident; self-hosted Vault binaries unimpacted"],
+      sources: [src("HashiCorp Security Advisories (HCSEC)", "https://discuss.hashicorp.com/c/security/52", true), src("HashiCorp Status Page", "https://status.hashicorp.com/", true)]},
+    "hashicorp-vault-cve-2026-92735": {title: "HashiCorp Vault integrated storage join leaks environment credentials", kind: "vulnerability", area: "cloud", severity: "high", verdict: "affected",
+      exploited: false, kev: false, verified: true, cve: "CVE-2026-92735", tech: "HashiCorp Vault",
+      running: "1.21.12", fixed: "2.2.2 / 1.21.14 / 1.19.25", sites: ["Cloud"],
+      published: ago(5 * D), foundAt: ago(5 * D), updatedAt: ago(1 * D),
+      summary: "An unauthenticated attacker with network access to a new, uninitialized Vault node can cause it to leak environment credentials to an external server during the integrated storage join flow.",
+      forUs: "Our self-hosted Vault runs 1.21.12, two patch releases below the 1.21.14 fix. Existing initialized nodes are less exposed, but any new node bootstrap is at risk until upgraded.",
+      actions: ["Upgrade Vault from 1.21.12 to 1.21.14 (or 2.2.2)", "Restrict Vault cluster/API ports to private management subnets during node bootstrap"],
+      evidence: ["Inventory: HashiCorp Vault 1.21.12 in Cloud", "Advisory lists 2.2.2, 1.21.14 and 1.19.25 as fixed"],
+      sources: [src("NVD CVE-2026-92735", "https://nvd.nist.gov/vuln/detail/CVE-2026-92735", true), src("HashiCorp Security Advisories", "https://discuss.hashicorp.com/c/security/52", true)]},
+    "rutos-cve-2026-82104": {title: "Teltonika RutOS unauthenticated HTTPS LUA remote code execution", kind: "vulnerability", area: "edge", severity: "critical", verdict: "affected",
+      exploited: false, kev: false, verified: true, cve: "CVE-2026-82104", tech: "Teltonika RutOS",
+      running: "MAN 7.24.1, DUB 7.24.1, LIS 7.24.4", fixed: "7.24.3", sites: ["MAN", "DUB"],
+      published: ago(4 * D), foundAt: ago(4 * D), updatedAt: ago(1 * D),
+      summary: "A critical vulnerability in Teltonika RutOS 7.22 through 7.24.2 lets an unauthenticated attacker bypass HTTPS access controls and execute arbitrary commands via direct LUA calls.",
+      forUs: "MAN and DUB failover routers run 7.24.1, below the 7.24.3 fix. LIS is already on 7.24.4 and not affected.",
+      actions: ["Upgrade MAN and DUB RutOS routers to 7.24.3 or later (ideally 7.26.0+)", "Confirm WAN HTTPS management is disabled on all failover routers"],
+      evidence: ["Inventory: RutOS 7.24.1 at MAN and DUB; 7.24.4 at LIS", "Fixed in RutOS 7.24.3"],
+      sources: [src("NVD CVE-2026-82104", "https://nvd.nist.gov/vuln/detail/CVE-2026-82104", true), src("Teltonika Security Advisories", "https://teltonika-networks.com/", true)]},
+    "unifi-cve-2026-77550": {title: "Ubiquiti UniFi OS authentication bypass via CRLF injection", kind: "vulnerability", area: "lan", severity: "critical", verdict: "affected",
+      exploited: false, kev: false, verified: true, cve: "CVE-2026-77550", tech: "Ubiquiti UniFi OS (gateway)",
+      running: "LIS 5.1.30", fixed: "5.1.37", sites: ["LIS"],
+      published: ago(6 * D), foundAt: ago(6 * D), updatedAt: ago(2 * D),
+      summary: "A critical (CVSS 10.0) CRLF injection flaw in Ubiquiti UniFi OS allows authentication bypass on affected gateways and consoles.",
+      forUs: "The Lisbon UniFi OS gateway runs 5.1.30, below the 5.1.37 fixed release.",
+      actions: ["Upgrade Lisbon UniFi OS gateway to 5.1.37 or later", "Confirm UniFi management interface is restricted to internal admin VLANs"],
+      evidence: ["Inventory: UniFi OS (gateway) 5.1.30 at LIS", "Ubiquiti advisory lists 5.1.37 as fixed"],
+      sources: [src("Ubiquiti Security Releases", "https://community.ui.com/releases", true), src("NVD CVE-2026-77550", "https://nvd.nist.gov/vuln/detail/CVE-2026-77550", true)]},
+    "snipeit-cve-2026-147648": {title: "Snipe-IT authorization bypass in asset management endpoints", kind: "vulnerability", area: "cloud", severity: "high", verdict: "affected",
+      exploited: false, kev: false, verified: true, cve: "CVE-2026-147648", tech: "Snipe-IT",
+      running: "8.7.2", fixed: "8.8.0", sites: ["Cloud"],
       published: ago(5 * D), foundAt: ago(5 * D), updatedAt: ago(5 * D),
-      summary: "Fictional example. Researchers found bot tokens committed to public repositories across many organisations.",
-      forUs: "No sign of ours, but worth a secret-scan of internal repos.", actions: ["Run a secret scan for Slack tokens"], evidence: [], sources: [src("Research blog (demo)", false)]},
-    "demo-snipeit-xss": {title: "Snipe-IT stored XSS in asset notes", kind: "vulnerability", area: "cloud", severity: "medium", verdict: "affected",
-      exploited: false, kev: false, verified: true, cve: "DEMO-2026-0009", tech: "Snipe-IT", running: "7.1.15", fixed: "7.1.16", sites: ["Cloud"],
+      summary: "Snipe-IT versions prior to 8.8.0 contain authorization bypass vulnerabilities (CVE-2026-147648, CVE-2026-145645) and stored XSS in file notes.",
+      forUs: "Our self-hosted Snipe-IT instance runs 8.7.2, below the 8.8.0 security release.",
+      actions: ["Upgrade self-hosted Snipe-IT to v8.8.0 or later", "Review Snipe-IT user roles and API token permissions"],
+      evidence: ["Inventory: Snipe-IT 8.7.2 in Cloud", "GitHub advisory fixes CVE-2026-147648 in v8.8.0"],
+      sources: [src("Snipe-IT GitHub Releases", "https://github.com/snipe/snipe-it/releases", true), src("NVD CVE-2026-147648", "https://nvd.nist.gov/vuln/detail/CVE-2026-147648", true)]},
+    "msft-cve-2026-105519-iis": {title: "Microsoft ASP.NET Forms Authentication URL restriction bypass", kind: "vulnerability", area: "cloud", severity: "high", verdict: "check",
+      exploited: true, kev: true, verified: true, cve: "CVE-2026-105519", tech: "Microsoft Windows Server / IIS",
+      running: "HQ 2025, Cloud unknown", fixed: "KB5143580", sites: ["HQ", "Cloud"],
+      published: ago(7 * D), foundAt: ago(7 * D), updatedAt: ago(2 * D),
+      summary: "An out-of-band ASP.NET / IIS flaw (CVSS 8.1) lets unauthenticated attackers bypass URL access restrictions. Added to CISA KEV; requires a system reboot after applying KB5143580.",
+      forUs: "Inventory lists Windows Server / IIS without patch level or Forms Auth config. Confirm KB5143580 is applied and servers have rebooted.",
+      actions: ["Apply KB5143580 (or latest cumulative update) and reboot IIS servers", "Rotate ASP.NET machine keys if Forms Authentication is in use"],
+      evidence: ["Inventory: Microsoft Windows Server / IIS at HQ and Cloud", "CISA KEV lists CVE-2026-105519 as exploited"],
+      sources: [src("MSRC CVE-2026-105519", "https://msrc.microsoft.com/update-guide/vulnerability/CVE-2026-105519", true), src("CISA KEV Catalog", "https://www.cisa.gov/known-exploited-vulnerabilities-catalog", true)]},
+    "chrome-cve-2026-87491": {title: "Google Chrome V8 out-of-bounds write exploited in the wild", kind: "vulnerability", area: "endpoint", severity: "high", verdict: "check",
+      exploited: true, kev: true, verified: true, cve: "CVE-2026-87491", tech: "Google Chrome",
+      running: "", fixed: "153.0.8010.36", sites: ["Endpoints"],
+      published: ago(6 * D), foundAt: ago(6 * D), updatedAt: ago(1 * D),
+      summary: "An out-of-bounds write in the Chrome V8 JavaScript engine allows remote exploitation via crafted web pages. Added to CISA KEV alongside CVE-2026-85046.",
+      forUs: "Chrome is deployed across endpoints with no single version recorded in the inventory. Verify fleet compliance in Chrome Enterprise / Jamf.",
+      actions: ["Check Chrome version compliance in Chrome Enterprise / MDM", "Enforce relaunch for any device below 153.0.8010.36"],
+      evidence: ["Inventory: Google Chrome on Endpoints (version blank)", "CISA KEV confirms active exploitation"],
+      sources: [src("Chrome Releases Blog", "https://chromereleases.googleblog.com/", true), src("CISA KEV Catalog", "https://www.cisa.gov/known-exploited-vulnerabilities-catalog", true), src("NVD CVE-2026-87491", "https://nvd.nist.gov/vuln/detail/CVE-2026-87491", true)]},
+    "fortios-cve-2025-61624": {title: "FortiOS CLI path traversal allows arbitrary file write (FG-IR-26-122)", kind: "vulnerability", area: "edge", severity: "medium", verdict: "affected",
+      exploited: true, kev: true, verified: true, cve: "CVE-2025-61624", tech: "Fortinet FortiOS",
+      running: "HQ-FW-1 7.4.8, HQ-FW-2 7.4.8, MAN-FW-1 7.2.11, DUB-FW-1 7.4.7, LIS-FW-1 unknown", fixed: "7.4.10", sites: ["HQ", "MAN", "DUB", "LIS"],
+      published: ago(9 * D), foundAt: ago(9 * D), updatedAt: ago(2 * D),
+      summary: "Path traversal in the FortiOS CLI lets a privileged read-write admin write or delete arbitrary files, observed in post-exploitation chains and listed on CISA KEV. Fixed in 7.4.10; 7.2 requires migrating to 7.4+.",
+      forUs: "All recorded FortiGates are below 7.4.10. Upgrading HQ and DUB to 7.4.10 clears both this item and CVE-2025-25249; MAN-FW-1 on 7.2.11 needs a 7.4 migration plan.",
+      actions: ["Target 7.4.10+ for HQ-FW-1, HQ-FW-2 and DUB-FW-1", "Plan migration of MAN-FW-1 from 7.2.11 to 7.4.10+", "Audit FortiGate read-write admin accounts and CLI access"],
+      evidence: ["Inventory: FortiGates on 7.4.7, 7.4.8 and 7.2.11", "FortiGuard FG-IR-26-122 and CISA KEV"],
+      sources: [src("FortiGuard PSIRT FG-IR-26-122", "https://www.fortiguard.com/psirt/FG-IR-26-122", true), src("CISA KEV Catalog", "https://www.cisa.gov/known-exploited-vulnerabilities-catalog", true)]},
+    "cisco-asa-ikev2-dos": {title: "Cisco ASA, FTD & IOS XE IKEv2 denial-of-service advisory", kind: "vulnerability", area: "edge", severity: "medium", verdict: "watch",
+      exploited: false, kev: false, verified: true, cve: "", tech: "Cisco ASA Virtual",
+      running: "9.20.2", fixed: "", sites: ["Cloud"],
+      published: ago(10 * D), foundAt: ago(10 * D), updatedAt: ago(10 * D),
+      summary: "Cisco PSIRT advisory (cisco-sa-asa-ftd-ios-dos-kPEpQGGK) covers crafted IKEv2 packet handling issues affecting Cisco ASA, FTD and IOS XE devices.",
+      forUs: "We run Cisco ASA Virtual 9.20.2 and Catalyst 9200 IOS XE 17.9.4. Check Cisco Software Checker at the next maintenance window.",
+      actions: ["Cross-check ASA 9.20.2 in Cisco Software Checker for the latest recommended maintenance release"],
+      evidence: ["Inventory: Cisco ASA Virtual 9.20.2"],
+      sources: [src("Cisco Security Advisories", "https://sec.cloudapps.cisco.com/security/center/publicationListing.x", true)]},
+    "msft-cve-2026-145693-exchange": {title: "Microsoft Exchange Server OWA XSS zero-day exploited in the wild", kind: "vulnerability", area: "identity", severity: "high", verdict: "clear",
+      exploited: true, kev: true, verified: true, cve: "CVE-2026-145693", tech: "Microsoft 365 & Entra ID",
+      running: "SaaS", fixed: "EEMS / Exchange SE CU", sites: ["Cloud"],
+      published: ago(2 * D), foundAt: ago(2 * D), updatedAt: ago(1 * D),
+      summary: "An actively exploited XSS/spoofing zero-day in on-premises Microsoft Exchange Server Outlook on the Web (OWA), added to CISA KEV with emergency EEMS mitigation.",
+      forUs: "No match: Example Co runs Exchange Online (Microsoft 365 SaaS) with no on-premises Exchange servers.",
+      actions: [],
+      evidence: ["Inventory: Microsoft 365 & Entra ID (SaaS only; no on-prem Exchange)"],
+      sources: [src("MSRC CVE-2026-145693", "https://msrc.microsoft.com/update-guide/vulnerability/CVE-2026-145693", true), src("CISA KEV Catalog", "https://www.cisa.gov/known-exploited-vulnerabilities-catalog", true)]},
+    "opengear-cve-2026-102212": {title: "Opengear pre-auth heap overflow RCE in index.cgi (IM72XX/CM71XX/ACM70XX)", kind: "vulnerability", area: "lan", severity: "critical", verdict: "clear",
+      exploited: false, kev: false, verified: true, cve: "CVE-2026-102212", tech: "Opengear OM1200",
+      running: "HQ 24.07, MAN unknown", fixed: "5.5.3", sites: ["HQ", "MAN"],
       published: ago(8 * D), foundAt: ago(8 * D), updatedAt: ago(8 * D),
-      summary: "Fictional example. A user who can edit assets can store script in the notes field that runs for other viewers.",
-      forUs: "Snipe-IT is on 7.1.15, one release below the fix.", actions: ["Upgrade Snipe-IT to 7.1.16"], evidence: [], sources: [src("Release notes (demo)", true)]},
-    "demo-mist-outage": {title: "Mist Cloud EU region had delayed telemetry", kind: "vendor", area: "lan", severity: "low", verdict: "watch",
-      exploited: false, kev: false, verified: true, cve: "", tech: "Juniper Mist Cloud", running: "SaaS", fixed: "", sites: ["Cloud"],
-      published: ago(3 * D), foundAt: ago(3 * D), updatedAt: ago(3 * D),
-      summary: "Fictional example. Dashboards lagged for about an hour; network traffic was not affected.",
-      forUs: "Wi-Fi at HQ and MAN kept working; only reporting was delayed.", actions: [], evidence: [], sources: [src("Status page (demo)", true)]},
-    "demo-1password-cli": {title: "1Password CLI could log secrets in debug mode", kind: "vulnerability", area: "identity", severity: "low", verdict: "affected",
-      exploited: false, kev: false, verified: true, cve: "DEMO-2026-0010", tech: "1Password Business", running: "SaaS", fixed: "CLI 2.30.1", sites: ["Cloud"],
-      published: ago(15 * D), foundAt: ago(15 * D), updatedAt: ago(7 * D),
-      summary: "Fictional example. Running the CLI with debug logging could write item values to the terminal log.",
-      forUs: "Resolved in the demo: the team updated the CLI on admin machines.", actions: ["Update the CLI to 2.30.1"], evidence: [], sources: [src("Release notes (demo)", true)]}
+      summary: "A pre-authentication heap overflow in Opengear's index.cgi web management parser allows RCE on IM72XX, CM71XX and ACM70XX firmware 4.8.0–5.5.2 (fixed in 5.5.3). OM1200/OM2200/CM8000 series are unaffected.",
+      forUs: "No match: our console servers are OM1200 models, which Opengear confirms are not affected by CVE-2026-102212.",
+      actions: [],
+      evidence: ["Inventory: Opengear OM1200 at HQ and MAN", "Opengear advisory excludes OM1200 series"],
+      sources: [src("NVD CVE-2026-102212", "https://nvd.nist.gov/vuln/detail/CVE-2026-102212", true), src("Opengear Security Advisories", "https://opengear.com/", true)]},
+    "snipeit-cve-2025-63601": {title: "Snipe-IT remote code execution via uploaded backup files", kind: "vulnerability", area: "cloud", severity: "high", verdict: "affected",
+      exploited: false, kev: false, verified: true, cve: "CVE-2025-63601", tech: "Snipe-IT",
+      running: "8.7.2", fixed: "8.3.3", sites: ["Cloud"],
+      published: ago(20 * D), foundAt: ago(20 * D), updatedAt: ago(10 * D),
+      summary: "Snipe-IT versions below 8.3.3 allowed remote code execution via crafted backup archive uploads.",
+      forUs: "Resolved: Snipe-IT was upgraded past 8.3.3 to 8.7.2.",
+      actions: ["Upgrade Snipe-IT to 8.3.3 or later"],
+      evidence: ["Inventory: Snipe-IT 8.7.2"],
+      sources: [src("NVD CVE-2025-63601", "https://nvd.nist.gov/vuln/detail/CVE-2025-63601", true), src("Snipe-IT GitHub Releases", "https://github.com/snipe/snipe-it/releases", true)]}
   };
 
   const vendors = {
-    "fortinet-cloud": {name: "FortiCloud", url: "https://status.forticloud.com/", source: "official", status: "ok", note: "All services operational.", checkedAt: ago(40 * 60000)},
-    "unifi": {name: "UniFi cloud", url: "https://status.ui.com/", source: "official", status: "ok", note: "No open incidents.", checkedAt: ago(40 * 60000)},
-    "mist": {name: "Juniper Mist", url: "https://status.mist.com/", source: "official", status: "ok", note: "EU region recovered after delayed telemetry.", region: "EU", checkedAt: ago(40 * 60000)},
-    "workspace": {name: "Google Workspace", url: "https://www.google.com/appsstatus/dashboard/", source: "official", status: "ok", note: "No issues for Gmail, Drive or Meet.", components: ["Gmail", "Drive", "Meet"], checkedAt: ago(40 * 60000)},
-    "atlassian": {name: "Atlassian", url: "https://status.atlassian.com/", source: "official", status: "ok", note: "Jira and Confluence operational.", components: ["Jira", "Confluence"], checkedAt: ago(40 * 60000)},
-    "slack": {name: "Slack", url: "https://slack-status.com/", source: "official", status: "ok", note: "No incidents.", checkedAt: ago(40 * 60000)},
-    "northwind": {name: "Northwind Helpdesk (fictional)", url: "https://example.com/status", source: "official", status: "degraded", note: "Fictional: ticket search slow while the vendor investigates.", checkedAt: ago(40 * 60000)},
+    "fortinet-cloud": {name: "FortiCloud", url: "https://status.forticloud.com/", source: "official", status: "ok", note: "All services operational.", checkedAt: ago(35 * 60000)},
+    "hashicorp": {name: "HashiCorp Cloud (HCP)", url: "https://status.hashicorp.com/", source: "official", status: "degraded", note: "HCP Terraform recovery & credential-rotation monitoring following HCSEC-2026-64.", components: ["HCP Terraform", "HCP Vault"], checkedAt: ago(35 * 60000)},
+    "microsoft": {name: "Microsoft Azure & 365", url: "https://azure.status.microsoft/", source: "official", status: "ok", note: "Entra ID and Exchange Online operational.", components: ["Entra ID", "Exchange Online"], checkedAt: ago(35 * 60000)},
+    "unifi": {name: "UniFi Cloud", url: "https://status.ui.com/", source: "official", status: "ok", note: "No open incidents.", checkedAt: ago(35 * 60000)},
+    "mist": {name: "Juniper Mist", url: "https://status.mist.com/", source: "official", status: "ok", note: "EU region operational.", region: "EU", checkedAt: ago(35 * 60000)},
+    "workspace": {name: "Google Workspace", url: "https://www.google.com/appsstatus/dashboard/", source: "official", status: "ok", note: "No issues for Gmail, Drive or Meet.", components: ["Gmail", "Drive", "Meet"], checkedAt: ago(35 * 60000)},
+    "atlassian": {name: "Atlassian", url: "https://status.atlassian.com/", source: "official", status: "ok", note: "Jira and Confluence operational.", components: ["Jira", "Confluence"], checkedAt: ago(35 * 60000)},
+    "slack": {name: "Slack", url: "https://slack-status.com/", source: "official", status: "ok", note: "No incidents.", checkedAt: ago(35 * 60000)},
     "opengear": {name: "Opengear Lighthouse", url: "", source: "none", status: "unchecked", note: "No public page; check manually."}
   };
 
   const resolutions = {
-    "demo-1password-cli": {status: "resolved", outcome: "patched", ticket: "DEMO-142", note: "CLI updated on all admin Macs.", at: ago(7 * D), by: "demo-user", title: items["demo-1password-cli"].title}
+    "snipeit-cve-2025-63601": {status: "resolved", outcome: "patched", ticket: "IT-418", note: "Upgraded Snipe-IT to 8.7.2 (past 8.3.3 fix).", at: ago(10 * D), by: "demo-user", title: items["snipeit-cve-2025-63601"].title}
   };
 
   let n = 0; const log = {};
   const L = (msAgo, e) => { log["l-demo-" + (++n)] = Object.assign({at: ago(msAgo), by: null, agent: "Sweep"}, e); };
-  L(5 * H, {type: "verdict", item: "demo-fortios-sslvpn", title: items["demo-fortios-sslvpn"].title, from: "check", to: "affected", note: "Exploitation confirmed by the vendor"});
-  L(6 * H, {type: "added", item: "demo-northwind-breach", title: items["demo-northwind-breach"].title});
-  L(20 * H, {type: "added", item: "demo-chrome-v8", title: items["demo-chrome-v8"].title});
-  L(1 * D + 2 * H, {type: "status", title: "Northwind Helpdesk (fictional)", from: "ok", to: "degraded", note: "Ticket search slow"});
-  L(2 * D - 3 * H, {type: "added", item: "demo-fortios-sslvpn", title: items["demo-fortios-sslvpn"].title});
-  L(3 * D, {type: "inventory", title: "Teltonika RutOS", from: "7.08", to: "7.10", note: "LIS router upgraded to 7.10", by: "demo-user", agent: null});
-  L(7 * D, {type: "resolved", item: "demo-1password-cli", title: items["demo-1password-cli"].title, outcome: "patched", ticket: "DEMO-142", note: "CLI updated on all admin Macs.", by: "demo-user", agent: null});
+  L(3 * H, {type: "status", title: "HashiCorp Cloud (HCP)", from: "ok", to: "degraded", note: "HCP Terraform recovery & monitoring (HCSEC-2026-64)"});
+  L(4 * H, {type: "verdict", item: "fortios-cve-2025-25249", title: items["fortios-cve-2025-25249"].title, from: "check", to: "affected", note: "Confirmed on CISA KEV and matched against FortiGate 7.4.8 / 7.2.11"});
+  L(5 * H, {type: "added", item: "msft-cve-2026-142748-nemesiis", title: items["msft-cve-2026-142748-nemesiis"].title});
+  L(40 * H, {type: "added", item: "hashicorp-hcsec-2026-64", title: items["hashicorp-hcsec-2026-64"].title});
+  L(3 * D, {type: "inventory", title: "Teltonika RutOS", from: "7.24.1", to: "7.24.4", note: "LIS router upgraded to 7.24.4", by: "demo-user", agent: null});
+  L(10 * D, {type: "resolved", item: "snipeit-cve-2025-63601", title: items["snipeit-cve-2025-63601"].title, outcome: "patched", ticket: "IT-418", note: "Upgraded Snipe-IT to 8.7.2.", by: "demo-user", agent: null});
 
   const runs = [];
-  for (let i = 9; i >= 0; i--) runs.push({at: ago(i * 12 * H + 2 * H), result: i === 0 || i === 4 ? "found" : "quiet", note: i === 0 ? "1 new, 1 verdict change" : i === 4 ? "1 new" : "No changes"});
+  for (let i = 9; i >= 0; i--) runs.push({at: ago(i * 12 * H + 2 * H), result: i === 0 || i === 3 ? "found" : "quiet", note: i === 0 ? "2 new KEV items, 1 status change" : i === 3 ? "1 new advisory (HCSEC-2026-64)" : "No changes"});
 
-  const nws = (id, hAgo, title, tags, stack, why, item, summary) => ({id, title, url: "https://example.com/demo-news/" + id, source: "Demo Wire", published: ago(hAgo * H), summary, tags, stack, why: why || "", item: item || ""});
-  const news = {updatedAt: ago(50 * 60000), lastCheckedAt: ago(50 * 60000), newsTaskId: "demo-news", items: [
-    nws("fortios-sslvpn-exploited", 6, "Attackers exploiting FortiOS SSL-VPN flaw (demo)", ["Exploited", "KEV"], true, "Our FortiGates run SSL-VPN-capable builds below the fix.", "demo-fortios-sslvpn", "Fictional story. Exploitation of the SSL-VPN overflow has been seen against exposed firewalls."),
-    nws("northwind-tickets", 22, "Helpdesk vendor Northwind discloses ticket access (demo)", ["Breach"], true, "We use Northwind Helpdesk for IT tickets.", "demo-northwind-breach", "Fictional story. A stolen support session exposed customer tickets."),
-    nws("ransomware-esxi", 30, "Ransomware group shifts to hypervisor targets (demo)", ["Ransomware"], false, "", "", "Fictional story. A ransomware crew is targeting virtualisation hosts directly."),
-    nws("ai-agent-prompt-injection", 48, "Prompt injection in AI agents reads private repos (demo)", ["AI"], false, "", "", "Fictional story. Researchers show agents following instructions hidden in issues."),
-    nws("dns-hijack-campaign", 70, "DNS hijacking campaign hits registrar accounts (demo)", ["DNS", "Identity"], false, "", "", "Fictional story. Weak registrar MFA let attackers repoint domains.")
+  const nws = (id, hAgo, title, url, source, tags, stack, why, item, summary) => ({id, title, url, source, published: ago(hAgo * H), summary, tags, stack, why: why || "", item: item || ""});
+  const news = {updatedAt: ago(45 * 60000), lastCheckedAt: ago(45 * 60000), newsTaskId: "demo-news", items: [
+    nws("hcsec-2026-64", 8, "HashiCorp investigates CI & GitHub breach disrupting HCP Terraform (HCSEC-2026-64)", "https://discuss.hashicorp.com/c/security/52", "HashiCorp Security", ["Breach", "Supply chain", "Cloud"], true, "We run HCP Terraform and self-hosted Vault 1.21.12; audit workspaces and rotate CI tokens.", "hashicorp-hcsec-2026-64", "Compromised GitHub bot accounts pushed malicious branches across core repositories; self-hosted binaries were reported unaffected while HCP Terraform credentials rotate."),
+    nws("msft-nemesiis-kev", 14, "Microsoft 'NemesIIS' (CVE-2026-142748) & Exchange OWA zero-day hit CISA KEV", "https://www.cisa.gov/known-exploited-vulnerabilities-catalog", "CISA KEV / MSRC", ["Exploited", "KEV", "Windows"], true, "We run Windows Server / IIS at HQ and Cloud; confirm December 2026 cumulative updates are installed.", "msft-cve-2026-142748-nemesiis", "Active exploitation of the CVSS 9.8 ASP.NET/IIS flaw began within hours of Patch Tuesday, alongside an actively exploited Exchange OWA XSS zero-day (CVE-2026-145693)."),
+    nws("fortios-kev-2025-25249", 26, "FortiOS CAPWAP RCE (CVE-2025-25249) and CLI traversal (CVE-2025-61624) on CISA KEV", "https://www.fortiguard.com/psirt/FG-IR-25-084", "FortiGuard PSIRT", ["Exploited", "KEV", "Vulnerability"], true, "Four Example Co FortiGates run 7.4.7–7.4.8 or 7.2.11, below the 7.4.10 / 7.2.12 fixes.", "fortios-cve-2025-25249", "Fortinet and CISA urge upgrading FortiOS 7.4 deployments to 7.4.10+ and migrating legacy 7.2 appliances to supported branches."),
+    nws("cisa-kev-cisco-bpf-f5", 38, "CISA KEV adds Cisco SEG (CVE-2026-131530), Linux BPF (CVE-2026-52910) & F5 BIG-IP", "https://www.cisa.gov/known-exploited-vulnerabilities-catalog", "CISA KEV", ["Exploited", "KEV", "Linux"], false, "", "", "CISA expanded KEV with actively exploited perimeter and kernel flaws including Cisco Secure Email Gateway AsyncOS RCE and F5 BIG-IP APM (CVE-2026-145717)."),
+    nws("uk-ransomware-ban", 64, "UK advances ransomware payment ban for critical infrastructure and public sector", "https://www.gov.uk/", "UK Gov / Policy", ["Ransomware", "Policy"], false, "", "", "New UK legislation restricts public-sector and critical national infrastructure ransomware payments and introduces mandatory incident reporting.")
   ]};
 
   const meta = {
     config: {org: "Example Co", team: "IT",
-      estate: "Fictional demo estate: HQ (London, two FortiGates in HA), MAN (Manchester), DUB (Dublin) and LIS (Lisbon) each with a FortiGate; Cisco ASA Virtual for remote access; Mist and UniFi Wi-Fi; SentinelOne and Jamf on endpoints; Google Workspace for identity",
+      estate: "Fictional demo estate: HQ (London, two FortiGates in HA + Windows Server/IIS), MAN (Manchester), DUB (Dublin) and LIS (Lisbon) each with a FortiGate; Cisco ASA Virtual; Mist and UniFi Wi-Fi; SentinelOne and Jamf on endpoints; Google Workspace & Microsoft 365; HashiCorp Vault & HCP Terraform; self-hosted Snipe-IT",
       sites: ["HQ", "MAN", "DUB", "LIS"],
       outOfScope: ["Production cloud accounts, which the platform team owns", "Customer-facing applications, which product security covers"]},
     stack, news,
@@ -966,14 +1074,15 @@ function cannedExplain(it){
 }
 function cannedAsk(q){
   const ALIAS = {fortigate: "fortinet", fortigates: "fortinet", firewall: "fortinet", firewalls: "fortinet", fortios: "fortinet", asa: "asa", vpn: "asa",
-    unifi: "ubiquiti", wifi: "mist", "wi-fi": "mist", edr: "sentinelone", s1: "sentinelone", router: "teltonika", routers: "teltonika", switch: "switches"};
+    unifi: "ubiquiti", wifi: "mist", "wi-fi": "mist", edr: "sentinelone", s1: "sentinelone", router: "teltonika", routers: "teltonika", switch: "switches",
+    macos: "macos", vault: "hashicorp", terraform: "hashicorp", hcp: "hashicorp", iis: "microsoft", nemesiis: "microsoft", exchange: "microsoft", entra: "microsoft", windows: "microsoft", snipeit: "snipe-it"};
   const STOP = new Set(["are", "our", "the", "any", "affected", "does", "what", "which", "how", "and", "for", "with", "have", "running", "version", "versions", "is", "we"]);
   const words = String(q).toLowerCase().split(/[^a-z0-9.\-]+/).filter(w => w.length > 2 && !STOP.has(w)).map(w => ALIAS[w] || w.replace(/s$/, ""));
   const rows = ((data.meta && data.meta.stack && data.meta.stack.groups) || []).flatMap(g => (g.items || []).map(x => x));
   const hits = rows.filter(x => words.some(w => (x.vendor + " " + x.name + " " + (x.notes || "")).toLowerCase().includes(w)));
   if (!hits.length) return "[Demo answer] Nothing in the demo inventory matches that. On the real page, Claude answers from your inventory and open radar items, and says the next sweep will pick up anything brand new.";
   const list = hits.slice(0, 6).map(x => x.vendor + " " + x.name + " (" + (Array.isArray(x.deployments) ? x.deployments : []).map(d => d.site + " " + (d.version || "version unknown")).join(", ") + ")").join("; ");
-  const open = Object.entries(data.items || {}).filter(([id, it]) => !(data.resolutions && data.resolutions[id] && data.resolutions[id].status === "resolved") && hits.some(x => x.vendor && (it.tech || "").toLowerCase().includes(x.vendor.toLowerCase()))).map(([, it]) => it.title);
+  const open = Object.entries(data.items || {}).filter(([id, it]) => it.verdict !== "clear" && !(data.resolutions && data.resolutions[id] && data.resolutions[id].status === "resolved") && hits.some(x => x.vendor && (it.tech || "").toLowerCase().includes(x.vendor.toLowerCase()))).map(([, it]) => it.title);
   return "[Demo answer] In the inventory: " + list + "." + (open.length ? " Open radar items: " + open.slice(0, 4).join("; ") + "." : " No open radar items cover it.");
 }
 function cannedRecs(it){
@@ -1019,7 +1128,7 @@ window.DEMO_CLAUDE = {use: async (name) => ({db, sample, user, mcp})[name] || nu
 function banner(){
   const b = document.createElement("div");
   b.className = "demo-pill"; b.setAttribute("role", "note");
-  b.innerHTML = '<b>Demo</b><span>Fictional data. Changes stay in this browser.</span><button type="button">Reset</button>';
+  b.innerHTML = '<b>Demo</b><span>Fictional inventory · Real CVEs &amp; advisories. Edits stay in this browser.</span><button type="button">Reset</button>';
   b.querySelector("button").addEventListener("click", () => { try { localStorage.removeItem(KEY); } catch(e){} location.reload(); });
   document.body.appendChild(b);
 }
@@ -1089,7 +1198,7 @@ const S = {items:[], res:Object.create(null), log:[], vendors:[], stack:null, st
 const $ = id => document.getElementById(id);
 const NS = "http://www.w3.org/2000/svg";
 const esc = v => String(v == null ? "" : v).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const safeUrl = u => { try { const x = new URL(String(u)); return (x.protocol === "https:" || x.protocol === "http:") ? x.href : null; } catch(e){ return null; } };
+const safeUrl = u => { try { const x = new URL(String(u)); return (x.protocol === "https:" && !x.username && !x.password) ? x.href : null; } catch(e){ return null; } };
 const arr = v => Array.isArray(v) ? v : [];
 const toDate = v => { if (!v) return 0; const t = typeof v === "number" ? v : Date.parse(v); return (isNaN(t) || Math.abs(t) > 8.64e15) ? 0 : t; };
 const fmt = v => { const t = toDate(v); return t ? new Date(t).toLocaleString(undefined, {day:"numeric", month:"short", hour:"2-digit", minute:"2-digit"}) : "—"; };
@@ -1279,7 +1388,7 @@ function renderLatest(){
 /* ---------- Trust ---------- */
 const VENDOR_MANAGED = /^(saas|vendor-hosted|cloud-hosted|hosted)$/i;
 const UNKNOWN_VER = v => !v || /^(pending|unknown|tbc|tbd|\?)$/i.test(String(v).trim());
-const UNKNOWN_RUN = r => !r || /not recorded|unknown|blank/i.test(String(r));
+const UNKNOWN_RUN = r => !r || (!vParse(r).length && /not recorded|unknown|blank/i.test(String(r)));
 function trustCalc(){
   const open = S.items.filter(i => !isResolved(i));
   const verified = open.filter(isVerified);
@@ -1438,7 +1547,7 @@ function fixState(it, preMatched){
       /* Only consult the deployment-specific note when d.version is blank or unjudged; never override a vulnerable version. */
       if (d.note && NOTE_YES.test(d.note) && !NOTE_NO.test(d.note)){
         let best = null;
-        vParse(d.note).forEach(v => { const j = vJudge(v, fixes); if (j && (!best || (j === "fixed" && best.j !== "fixed"))) best = {j, ver:v.raw}; });
+        vParse(d.note).forEach(v => { const j = vJudge(v, fixes); if (j && (!best || (j === "vuln" && best.j !== "vuln"))) best = {j, ver:v.raw}; });
         if (best){ rows.push({name, j:best.j, ver:best.ver, src:"notes"}); return; }
       }
       if (UNKNOWN_VER(d.version)) rows.push({name, j:"unk", ver:"unknown", src:"version"});
@@ -2279,7 +2388,7 @@ $("askBtn").addEventListener("click", async () => {
 $("stopBtn").addEventListener("click", () => { if (askCtl) askCtl.abort(); });
 
 /* ---------- Tabs ---------- */
-const TABS = ["overview","act","feed","vendors","inventory","history","trust","ask"];
+const TABS = ["overview","act","feed","vendors","inventory","history","trust","ask","about"];
 function showTab(t){
   if (!TABS.includes(t)) t = "overview";
   S.tab = t;

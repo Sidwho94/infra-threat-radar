@@ -14,12 +14,13 @@ The page runs as a [claude.ai](https://claude.ai) artifact. Claude scheduled tas
 
 **Live demo:** `https://<your-username>.github.io/infra-threat-radar/` (once GitHub Pages is on, see below)
 
-`index.html` at the root of this repo is a self-contained demo for a fictional company, *Example Co*. It looks and works like the real page, but:
+`index.html` at the root of this repo is a self-contained demo for a fictional company (*Example Co*). Its **inventory** (sites, device names and versions) is dummy data, while its **findings, CVEs, feeds, status pages, Act on items and Trust metrics** are grounded in real-world security advisories and incidents (Fortinet, HashiCorp, Microsoft, Teltonika, Ubiquiti, Google Chrome, Snipe-IT, Opengear, Cisco):
 
-- all data is fictional: advisories use `DEMO-` ids, and breaches and incidents involve a made-up vendor (Northwind)
+- inventory assets and versions are fictional (*Example Co*); CVEs, CISA KEV entries, vendor advisories, status page links and security news stories are real
 - *Explain*, *Recommend fixes* and *Ask* return answers written in advance, not live Claude answers
-- **Sweep now** simulates a sweep; nothing is searched
+- **Sweep now** simulates a sweep; nothing is searched live from the browser
 - edits (resolving items, inventory changes) stay in your browser, and **Reset** in the corner restores the demo
+- see the **About & hosting** tab for how to expand the radar with read-only inventory `GET` APIs and host it internally on GCP or AWS behind ZTNA
 
 To turn on GitHub Pages: **Settings → Pages → Build and deployment → Deploy from a branch → `main` / `(root)`**.
 
