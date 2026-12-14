@@ -14,7 +14,7 @@ CI runs [gitleaks](https://github.com/gitleaks/gitleaks) on every push and pull 
 
 ## Design notes
 
-- The page never calls outside services. All research happens in scheduled tasks you control.
+- The page script never calls outside APIs or services (only optional CSS font links when allowed by the host). All research happens in scheduled tasks you control.
 - Text from the web, from the database and from people is rendered as text (escaped), never as HTML.
 - AI prompts tell Claude to treat that content as data, not instructions.
-- Database rules restrict writes to findings and settings to the artifact's admins. Viewers with interact access can only add resolutions and log entries.
+- Database rules restrict writes to findings and settings to the artifact's admins. Viewers with interact access can only add or update resolutions and log entries.

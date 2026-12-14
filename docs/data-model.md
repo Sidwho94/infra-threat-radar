@@ -52,7 +52,7 @@ Everything lives in the artifact's database. The page subscribes to these docs a
 
 ## `resolutions/<itemId>` (written by people on the page)
 
-`{state, ticket, note, by, at}`. `by` is the signed-in user's id.
+`{status, outcome, ticket, note, at, by, title}`. `status` is `resolved` or `open`; `outcome` is one of `patched`, `mitigated`, `not-affected`, `risk-accepted`, or `vendor-fixed`; `by` is the signed-in user's id.
 
 ## `vendors/<id>` (status tiles)
 
@@ -61,4 +61,4 @@ Everything lives in the artifact's database. The page subscribes to these docs a
 
 ## `log/<id>` (history)
 
-`{type, title, item, from, to, note, at, by, agent}`
+`{type, title, item, from, to, outcome, ticket, note, at, by, agent}`. `type` is one of `added`, `verdict`, `resolved`, `reopened`, `inventory`, `verified`, `status`, or `note`.

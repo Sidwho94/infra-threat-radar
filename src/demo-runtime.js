@@ -241,7 +241,11 @@ function query(c, order, lim){
 const db = {doc: docRef, collection: (c) => query(c)};
 
 /* ---------- Canned Claude ---------- */
-const pick = (prompt, tag) => { const m = prompt.match(new RegExp(tag + ": (\\{[\\s\\S]*?\\})\\n\\n")); try { return m ? JSON.parse(m[1]) : null; } catch(e){ return null; } };
+const pick = (prompt, tag) => {
+  const t = tag.toLowerCase();
+  const m = prompt.match(new RegExp("<" + t + ">\\s*(\\{[\\s\\S]*?\\})\\s*</" + t + ">")) || prompt.match(new RegExp(tag + ": (\\{[\\s\\S]*?\\})\\n\\n"));
+  try { return m ? JSON.parse(m[1]) : null; } catch(e){ return null; }
+};
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 async function stream(text, opts){
   const words = text.split(/(\s+)/); let out = "";
@@ -281,6 +285,8 @@ function cannedRecs(it){
 }
 const sample = async function(prompt, opts){
   await sleep(300);
+  const qm = prompt.match(/<question>\s*([\s\S]*?)\s*<\/question>/);
+  if (qm) return stream(cannedAsk(qm[1]), opts);
   if (/QUESTION: /.test(prompt)) return stream(cannedAsk(prompt.split("QUESTION: ").pop()), opts);
   return stream(cannedExplain(pick(prompt, "ITEM") || {}), opts);
 };
